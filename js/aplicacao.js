@@ -121,5 +121,13 @@
     }
 
     atualizarBotaoAudio();
+    // Aviso explícito quando a CDN oficial não está acessível.
+    window.addEventListener('load', function () {
+      if (typeof window.AFRAME === 'undefined') {
+        const status = document.getElementById('status-carregamento');
+        status.textContent = 'Não foi possível carregar A-Frame. Verifique sua conexão com a internet.';
+        definirMensagem('Falha ao carregar a biblioteca 3D.');
+      }
+    });
   });
 })();
