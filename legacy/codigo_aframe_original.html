@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Oficina de Carros 3D - Gustavo Cardoso</title>
+
+    <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+
+    <style>
+        body { margin: 0; font-family: Arial, Helvetica, sans-serif; }
+
+        #painel {
+            position: fixed; top: 10px; left: 10px; z-index: 999;
+            background: rgba(20, 20, 20, 0.85); color: #fff;
+            padding: 10px 14px; border-radius: 8px; max-width: 230px;
+            font-size: 12px; line-height: 1.5;
+        }
+        #painel h1 { font-size: 14px; margin: 0 0 6px; color: #E67E22; }
+    </style>
+
+</head>
+
+<body>
+
+<div id="painel">
+    <h1>Oficina Mecânica</h1>
+    <p>Use W A S D para andar e o mouse para olhar ao redor.<br>
+    Clique nos objetos coloridos para interagir.</p>
+</div>
+
+<a-scene background="color: #9AA0A6" shadow="type: pcfsoft"
+         fog="type: linear; color: #9AA0A6; near: 18; far: 42">
+
+    <a-assets>
+        <audio id="som-oficina" src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav" preload="auto"></audio>
+    </a-assets>
+
+    <script>
+
+        /* Faz o objeto girar continuamente no eixo Y, a uma velocidade
+           configurável (graus por segundo). Usado na roda de esmeril. */
+        AFRAME.registerComponent('girar', {
+
+            schema: {
+                velocidade: { type: 'number', default: 90 }
+            },
+
+            tick: function (time, timeDelta) {
+
+                const graus = this.data.velocidade * (timeDelta / 1000);
+
+                this.el.object3D.rotation.y += graus * (Math.PI / 180);
+
+            }
+
+        });
+
+        /* Ao clicar, muda de cor e aumenta de escala.
+           Usado no chassi do carro. */
+        AFRAME.registerComponent('interativo', {
+
+            init: function () {
+
+                const objeto = this.el;
+
+                objeto.addEventListener('click', function () {
+
+                    objeto.setAttribute('color', '#FF5733');
+                    objeto.setAttribute('scale', '1.15 1.15 1.15');
+
+                });
+
+            }
+
+        });
+
+        /* Ao clicar, gira e depois desaparece.
+           Usado no pneu do topo da pilha. */
+        AFRAME.registerComponent('girar-e-sumir', {
+
+            init: function () {
+
+                const objeto = this.el;
+
+                objeto.addEventListener('click', function () {
+
+                    objeto.setAttribute('rotation', '90 180 0');
+
+                    setTimeout(function () {
+
+                        objeto.setAttribute('visible', false);
+
+                    }, 500);
+
+                });
+
+            }
+
+        });
+
+        /* Interruptor da luz da oficina. Não conhece a luminária:
+           apenas emite um evento customizado na cena. */
+        AFRAME.registerComponent('interruptor', {
+
+            init: function () {
+
+                this.ligado = false;
+
+                const el = this.el;
+
+                el.addEventListener('click', () => {
+
+                    this.ligado = !this.ligado;
+
+                    el.sceneEl.emit(this.ligado ? 'luz-ligou' : 'luz-desligou');
+
+                    el.setAttribute('color', this.ligado ? '#F1C40F' : '#5A5A5A');
+
+                });
+
+            }
+
+        });
+
+        /* Luminária de teto. Só escuta os eventos emitidos pelo
+           interruptor e acende/apaga uma luz de verdade na cena. */
+        AFRAME.registerComponent('luminaria', {
+
+            init: function () {
+
+                const el = this.el;
+
+                el.sceneEl.addEventListener('luz-ligou', () => {
+
+                    el.setAttribute('color', '#FFF3B0');
+                    el.setAttribute('light', 'intensity', 1.4);
+
+                });
+
+                el.sceneEl.addEventListener('luz-desligou', () => {
+
+                    el.setAttribute('color', '#7A7A7A');
+                    el.setAttribute('light', 'intensity', 0);
+
+                });
+
+            }
+
+        });
+
+        /* Zona de segurança do elevador hidráulico. Ao se aproximar,
+           o sinal fica vermelho; ao se afastar, volta ao normal. */
+        AFRAME.registerComponent('gatilho-proximidade', {
+
+            schema: {
+                distancia: { type: 'number', default: 2.5 }
+            },
+
+            init: function () {
+
+                this.camera = document.querySelector('[camera]').object3D;
+                this.disparado = false;
+                this.corOriginal = this.el.getAttribute('color');
+
+            },
+
+            tick: function () {
+
+                const d = this.el.object3D.position.distanceTo(this.camera.position);
+
+                if (d < this.data.distancia && !this.disparado) {
+
+                    this.disparado = true;
+                    this.el.setAttribute('color', '#E74C3C');
+
+                } else if (d >= this.data.distancia && this.disparado) {
+
+                    this.disparado = false;
+                    this.el.setAttribute('color', this.corOriginal);
+
+                }
+
+            }
+
+        });
+
+        /* Portão de entrada da oficina. Abre e fecha girando no eixo Y,
+           e avisa outros componentes por evento customizado. */
+        AFRAME.registerComponent('porta', {
+
+            schema: {
+                aberta: { type: 'boolean', default: false },
+                angulo: { type: 'number', default: 100 }
+            },
+
+            init: function () {
+
+                this.el.addEventListener('click', () => {
+
+                    this.data.aberta = !this.data.aberta;
+                    this.atualizar();
+
+                });
+
+            },
+
+            atualizar: function () {
+
+                const y = this.data.aberta ? this.data.angulo : 0;
+
+                this.el.setAttribute('animation', {
+                    property: 'rotation.y', to: y, dur: 400
+                });
+
+                this.el.emit(this.data.aberta ? 'porta-abriu' : 'porta-fechou');
+
+            }
+
+        });
+
+    </script>
+
+    <!-- ============================== ESTRUTURA DA OFICINA ============================== -->
+
+    <a-plane position="0 0 -4" rotation="-90 0 0" width="24" height="14"
+             color="#9B9B93" material="roughness: 0.9; metalness: 0.05"
+             shadow="receive: true">
+    </a-plane>
+
+    <a-box position="0 6 -4" width="24" height="0.2" depth="14" color="#2C2C2C" shadow="receive: true"></a-box>
+
+    <a-box position="0 3 -11" width="24" height="6" depth="0.2" color="#D9D2C5" shadow="receive: true"></a-box>
+    <a-box position="-12 3 -4" rotation="0 90 0" width="14" height="6" depth="0.2" color="#D9D2C5" shadow="receive: true"></a-box>
+    <a-box position="12 3 -4" rotation="0 90 0" width="14" height="6" depth="0.2" color="#D9D2C5" shadow="receive: true"></a-box>
+
+    <a-box position="-6.4 3 3" width="11.2" height="6" depth="0.2" color="#D9D2C5" shadow="receive: true"></a-box>
+    <a-box position="6.4 3 3" width="11.2" height="6" depth="0.2" color="#D9D2C5" shadow="receive: true"></a-box>
+    <a-box position="0 4.5 3" width="1.6" height="3" depth="0.2" color="#D9D2C5" shadow="receive: true"></a-box>
+
+    <!-- Janelas -->
+    <a-plane position="-11.85 3.5 -6" rotation="0 90 0" width="3" height="2"
+             color="#5DADE2" material="opacity: 0.45; transparent: true"></a-plane>
+    <a-plane position="-11.85 3.5 -2" rotation="0 90 0" width="3" height="2"
+             color="#5DADE2" material="opacity: 0.45; transparent: true"></a-plane>
+
+    <!-- Placa de identificação -->
+    <a-plane position="0 5.3 2.84" width="3.2" height="0.9" color="#ECECEC" shadow="receive: true"></a-plane>
+    <a-text value="OFICINA MECÂNICA" position="0 5.45 2.83" align="center" width="3.4" color="#1A1A2E"></a-text>
+    <a-text value="Gustavo Cardoso" position="0 5.1 2.83" align="center" width="2.6" color="#7A7A7A"></a-text>
+
+    <a-text
+        value="Atividade Prática - Cena Imersiva"
+        position="-4 4.5 -8"
+        width="8"
+        color="#1A1A2E">
+    </a-text>
+
+    <!-- Portão -->
+    <a-box position="0 1.5 3" width="1.6" height="3" depth="0.1" color="#8A6D3E"
+           porta="aberta: false; angulo: 100" class="clicavel" shadow="cast: true"></a-box>
+    <a-text value="clique no portão para abrir/fechar" position="0 3.35 2.9" align="center" width="4" color="#1A1A2E"></a-text>
+
+    <!-- Interruptor -->
+    <a-box position="-1.3 1.3 2.85" width="0.15" height="0.25" depth="0.08"
+           color="#5A5A5A" interruptor class="clicavel"></a-box>
+    <a-text value="interruptor" position="-1.3 1.7 2.85" align="center" width="2.5" color="#1A1A2E"></a-text>
+
+    <!-- Luminária central (liga/desliga de verdade) -->
+    <a-sphere position="0 5.6 -4" radius="0.35" color="#7A7A7A" luminaria
+              light="type: point; intensity: 0; distance: 16; color: #FFF3B0"></a-sphere>
+
+    <!-- Luminárias fixas decorativas -->
+    <a-cylinder position="2 5.8 -5" radius="0.02" height="0.6" color="#333333"></a-cylinder>
+    <a-cone position="2 5.5 -5" radius-bottom="0.25" radius-top="0.05" height="0.3" color="#ECECEC"></a-cone>
+    <a-light type="point" position="2 5.4 -5" intensity="0.8" distance="10" color="#FFEFD5"></a-light>
+
+    <a-cylinder position="-6 5.8 -4" radius="0.02" height="0.6" color="#333333"></a-cylinder>
+    <a-cone position="-6 5.5 -4" radius-bottom="0.25" radius-top="0.05" height="0.3" color="#ECECEC"></a-cone>
+    <a-light type="point" position="-6 5.4 -4" intensity="0.8" distance="10" color="#FFEFD5"></a-light>
+
+    <!-- Luz direcional para sombras -->
+    <a-light type="directional" position="6 9 4" intensity="0.45" castShadow="true"></a-light>
+
+    <!-- ============================== SINALIZAÇÃO E DETALHES DE CHÃO ============================== -->
+
+    <a-plane position="2.25 0.02 -3" rotation="-90 0 0" width="2.5" height="0.15" color="#F1C40F"></a-plane>
+    <a-plane position="2.25 0.02 -7.5" rotation="-90 0 0" width="2.5" height="0.15" color="#F1C40F"></a-plane>
+    <a-plane position="1 0.02 -5.25" rotation="-90 0 0" width="0.15" height="4.5" color="#F1C40F"></a-plane>
+    <a-plane position="3.5 0.02 -5.25" rotation="-90 0 0" width="0.15" height="4.5" color="#F1C40F"></a-plane>
+
+    <a-plane position="-3.5 0.02 -6" rotation="-90 0 0" width="0.1" height="5" color="#ECECEC"></a-plane>
+    <a-plane position="-0.5 0.02 -6" rotation="-90 0 0" width="0.1" height="5" color="#ECECEC"></a-plane>
+
+    <!-- ============================== CARRO (entidade com peças filhas) ============================== -->
+
+    <a-entity id="carro" position="-2 0 -8" rotation="0 20 0">
+
+        <a-box position="0 0.8 0" width="2.6" height="0.7" depth="1.3"
+               color="#C0392B" interativo class="clicavel" shadow="cast: true"></a-box>
+
+        <a-box position="0 1.35 0" width="1.4" height="0.6" depth="1.2" color="#922B21" shadow="cast: true"></a-box>
+
+        <a-box position="0.55 1.5 0" rotation="0 0 -20" width="0.05" height="0.35" depth="1.05"
+               color="#AED6F1" material="opacity: 0.6; transparent: true"></a-box>
+        <a-box position="-0.55 1.5 0" rotation="0 0 20" width="0.05" height="0.35" depth="1.05"
+               color="#AED6F1" material="opacity: 0.6; transparent: true"></a-box>
+
+        <a-sphere position="1.3 0.85 0.45" radius="0.1" color="#FFF9C4"></a-sphere>
+        <a-sphere position="1.3 0.85 -0.45" radius="0.1" color="#FFF9C4"></a-sphere>
+
+        <a-box position="1.35 0.6 0" width="0.15" height="0.25" depth="1.35" color="#2C2C2C"></a-box>
+
+        <a-box position="0.75 1.3 0.68" width="0.15" height="0.1" depth="0.06" color="#1C1C1C"></a-box>
+        <a-box position="0.75 1.3 -0.68" width="0.15" height="0.1" depth="0.06" color="#1C1C1C"></a-box>
+
+        <a-cylinder position="0.9 0.4 0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
+        <a-torus position="0.9 0.4 0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+
+        <a-cylinder position="0.9 0.4 -0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
+        <a-torus position="0.9 0.4 -0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+
+        <a-cylinder position="-0.9 0.4 0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
+        <a-torus position="-0.9 0.4 0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+
+        <a-cylinder position="-0.9 0.4 -0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
+        <a-torus position="-0.9 0.4 -0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+
+    </a-entity>
+
+    <!-- Som ambiente posicional, próximo ao carro -->
+    <a-entity position="-2 1 -8">
+        <a-sound src="#som-oficina" autoplay="true" loop="true" positional="true"
+                 distance-model="inverse" max-distance="14"></a-sound>
+    </a-entity>
+
+    <!-- ============================== ELEVADOR HIDRÁULICO ============================== -->
+
+    <a-cylinder position="2 1 -5" radius="0.25" height="2" color="#F1C40F" shadow="cast: true"></a-cylinder>
+    <a-box position="2 2.1 -5" width="2" height="0.15" depth="1" color="#7F8C8D" shadow="cast: true"></a-box>
+
+    <a-cone position="2.5 0.5 -7" scale="1 1.3 1" radius-bottom="0.35" radius-top="0"
+            height="0.9" color="#F1C40F" gatilho-proximidade="distancia: 2.5" shadow="cast: true"></a-cone>
+    <a-text value="aproxime-se: zona do elevador" position="2.5 1.6 -7" align="center" width="3.5" color="#1A1A2E"></a-text>
+
+    <!-- ============================== PILHA DE PNEUS ============================== -->
+
+    <a-torus position="5 0.4 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C" shadow="cast: true"></a-torus>
+    <a-torus position="5 1 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C" shadow="cast: true"></a-torus>
+    <a-torus position="5 1.6 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C"
+             girar-e-sumir class="clicavel" shadow="cast: true"></a-torus>
+
+    <!-- ============================== RODA DE ESMERIL ============================== -->
+
+    <a-torus position="-6 1.6 -8.5" rotation="90 0 0" radius="0.4" radius-tubular="0.12" color="#95A5A6" girar="velocidade: 250"></a-torus>
+    <a-cylinder position="-6 1.6 -8.5" radius="0.06" height="0.5" rotation="90 0 0" color="#7F8C8D"></a-cylinder>
+    <a-box position="-6 0.8 -8.5" width="0.7" height="1.6" depth="0.5" color="#5D4037" shadow="cast: true"></a-box>
+
+    <!-- ============================== BANCADA COM FERRAMENTA ============================== -->
+
+    <a-box position="-6 0.5 -4" width="1.6" height="1" depth="0.8" color="#5D4037" shadow="cast: true"></a-box>
+
+    <a-cylinder position="-6 1.1 -4" radius="0.08" height="0.9" rotation="0 0 90" color="#2C3E50"
+                class="clicavel"
+                animation__hover="property: scale; to: 1.3 1.3 1.3; startEvents: mouseenter; dur: 150"
+                animation__unhover="property: scale; to: 1 1 1; startEvents: mouseleave; dur: 150"
+                animation__click="property: rotation; to: 0 0 450; startEvents: click; dur: 500"></a-cylinder>
+    <a-text value="ferramenta: passe o mouse e clique" position="-6 1.8 -4" align="center" width="3.5" color="#1A1A2E"></a-text>
+
+    <!-- ============================== PRATELEIRA DE FERRAMENTAS ============================== -->
+
+    <a-box position="8 1.6 -10.7" width="2" height="0.08" depth="0.5" color="#5D4037" shadow="cast: true"></a-box>
+    <a-box position="8 2.3 -10.7" width="2" height="0.08" depth="0.5" color="#5D4037" shadow="cast: true"></a-box>
+
+    <a-box position="7.5 1.68 -10.7" width="0.4" height="0.25" depth="0.3" color="#C0392B"></a-box>
+    <a-box position="8.2 1.68 -10.7" width="0.35" height="0.2" depth="0.25" color="#2980B9"></a-box>
+    <a-cylinder position="8.7 1.72 -10.7" radius="0.12" height="0.3" color="#1C1C1C"></a-cylinder>
+
+    <a-box position="7.4 2.38 -10.7" width="0.5" height="0.16" depth="0.3" color="#F1C40F"></a-box>
+    <a-cylinder position="8.4 2.4 -10.7" radius="0.1" height="0.25" color="#7F8C8D"></a-cylinder>
+
+    <!-- ============================== TAMBORES DE ÓLEO ============================== -->
+
+    <a-cylinder position="10 0.6 -8" radius="0.4" height="1.2" color="#C0392B" shadow="cast: true"></a-cylinder>
+    <a-cylinder position="10 1.22 -8" radius="0.42" height="0.05" color="#1C1C1C"></a-cylinder>
+
+    <a-cylinder position="10 0.6 -6" radius="0.4" height="1.2" color="#2980B9" shadow="cast: true"></a-cylinder>
+    <a-cylinder position="10 1.22 -6" radius="0.42" height="0.05" color="#1C1C1C"></a-cylinder>
+
+    <!-- ============================== EXTINTOR ============================== -->
+
+    <a-cylinder position="1.3 0.6 2.7" radius="0.12" height="0.5" color="#C0392B" shadow="cast: true"></a-cylinder>
+    <a-cone position="1.3 0.95 2.7" radius-bottom="0.08" radius-top="0" height="0.15" color="#1C1C1C"></a-cone>
+
+    <!-- ============================== CONE DE SINALIZAÇÃO ============================== -->
+
+    <a-cone position="-5 0.5 -1.5" scale="1 1.3 1" radius-bottom="0.4" radius-top="0"
+            height="1" color="#E67E22" shadow="cast: true"></a-cone>
+
+    <a-sky color="#9AA0A6"></a-sky>
+
+    <!-- ============================== RIG DE MOVIMENTAÇÃO ============================== -->
+
+    <a-entity id="rig" position="0 0 5">
+        <a-entity camera look-controls wasd-controls position="0 1.6 0">
+            <a-entity cursor="fuse: false"
+                      position="0 0 -1"
+                      geometry="primitive: ring; radiusInner: 0.01; radiusOuter: 0.02"
+                      material="color: white; shader: flat"
+                      raycaster="objects: .clicavel"></a-entity>
+        </a-entity>
+    </a-entity>
+
+    <a-light type="ambient" intensity="0.55" color="#FFFFFF"></a-light>
+
+</a-scene>
+
+</body>
+
+</html>
