@@ -1,0 +1,75 @@
+:root {
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  color: #f8fafc;
+  background: #121b25;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #f6bb5a; outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: wait; }
+a-scene { width: 100vw; height: 100vh; }
+
+#painel {
+  position: fixed; top: 18px; left: 18px; z-index: 30;
+  width: min(340px, calc(100vw - 36px));
+  padding: 18px 18px 13px;
+  background: rgba(15, 25, 36, .92);
+  border: 1px solid rgba(225, 232, 239, .17);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0,0,0,.25);
+  backdrop-filter: blur(10px);
+}
+#painel .sobretitulo { display: block; color: #f5b754; letter-spacing: .14em; font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; }
+#painel h1 { margin: 0 0 7px; font-size: 19px; line-height: 1.2; }
+#painel p { font-size: 12px; color: #cbd5e1; line-height: 1.55; margin: 4px 0 12px; }
+#painel .acoes { display: flex; flex-wrap: wrap; gap: 7px; }
+.botao-suave { border: 1px solid #516172; border-radius: 7px; color: #f8fafc; background: #253447; padding: 8px 10px; font-size: 11px; }
+.botao-suave:hover { background: #34485d; }
+#mensagem { color: #ffd591 !important; min-height: 35px; margin: 9px 0 0 !important; }
+.linha-status { display: flex; align-items: center; gap: 8px; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.12); padding-top: 10px; font-size: 11px; }
+#indicador-risco { color: #9ee5c9; }
+#indicador-risco.perigo { color: #ff9195; font-weight: 700; }
+#contador { color: #a2adbc; }
+#instrucoes { font-size: 12px; line-height: 1.6; color: #d9e3eb; margin: 10px 0 0; }
+#instrucoes[hidden] { display: none; }
+
+#tela-inicial {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  padding: 20px; background: radial-gradient(ellipse at 65% 25%, rgba(221, 142, 38, .24), transparent 55%), rgba(10, 17, 26, .90);
+}
+#tela-inicial.oculto { display: none; }
+.caixa-entrada { width: min(540px, 100%); padding: 38px; border-radius: 20px; background: #182736; border: 1px solid #36485a; box-shadow: 0 30px 80px #0008; }
+.caixa-entrada .icone { font-size: 34px; }
+.caixa-entrada .etiqueta { display: block; font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: .15em; color: #f5b754; margin-top: 12px; }
+.caixa-entrada h2 { font-size: clamp(25px, 5vw, 38px); line-height: 1.14; margin: 10px 0 14px; }
+.caixa-entrada p { color: #c1cedd; font-size: 14px; line-height: 1.7; }
+.caixa-entrada label { display: flex; align-items: center; gap: 10px; color: #d5dce4; font-size: 13px; margin: 20px 0; }
+.botao-principal { background: #f5b754; color: #152232; border: 0; border-radius: 9px; padding: 14px 20px; font-weight: 800; width: 100%; }
+.botao-principal:not(:disabled):hover { background: #ffd18a; }
+#status-carregamento { display: block; color: #9aacbc; margin-top: 12px; font-size: 11px; text-align: center; }
+
+#controle-movel { display: none; }
+@media (pointer: coarse), (max-width: 650px) {
+  #painel { top: 10px; left: 10px; width: min(300px, calc(100vw - 20px)); padding: 12px; }
+  #painel h1 { font-size: 16px; }
+  #painel p { font-size: 11px; }
+  .caixa-entrada { padding: 24px; }
+  #controle-movel {
+    display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px);
+    gap: 5px; position: fixed; bottom: 18px; left: 18px; z-index: 35;
+  }
+  #controle-movel button {
+    border: 1px solid #b9cee44d; border-radius: 12px; background: #142433cf;
+    color: #fff; font-size: 20px; touch-action: none; user-select: none;
+  }
+  #controle-movel .pressionado { background: #bc8b42; }
+  #controle-movel button[data-movimento="forward"] { grid-column: 2; grid-row: 1; }
+  #controle-movel button[data-movimento="left"] { grid-column: 1; grid-row: 2; }
+  #controle-movel button[data-movimento="backward"] { grid-column: 2; grid-row: 2; }
+  #controle-movel button[data-movimento="right"] { grid-column: 3; grid-row: 2; }
+}
+@media (max-height: 540px) {
+  #painel { max-height: calc(100vh - 20px); overflow: auto; }
+  .caixa-entrada { max-height: calc(100vh - 30px); overflow: auto; }
+}
