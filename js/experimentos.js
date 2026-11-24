@@ -65,14 +65,14 @@
       if (!emAndamento || !sessao) return;
       const descricao = evento.detail.descricao || '';
       for (const [nome, regex] of classificacoes) {
-        if (regex.test(descricao) && !sessao.tarefas[nome]) sessao.tarefas[nome] = Date.now() - sessao.inicio;
+        if (regex.test(descricao) && sessao.tarefas[nome] == null) sessao.tarefas[nome] = Date.now() - sessao.inicio;
       }
       sessao.eventos.push({ ms: Date.now() - sessao.inicio, descricao });
       atualizarInterface();
     });
     cena.addEventListener('zona-seguranca-alterada', (evento) => {
       if (!emAndamento || !sessao || !evento.detail.perto) return;
-      if (!sessao.tarefas.seguranca) sessao.tarefas.seguranca = Date.now() - sessao.inicio;
+      if (sessao.tarefas.seguranca == null) sessao.tarefas.seguranca = Date.now() - sessao.inicio;
       atualizarInterface();
     });
     cena.addEventListener('desempenho-atualizado', (evento) => {

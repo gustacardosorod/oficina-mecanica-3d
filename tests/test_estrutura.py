@@ -1,4 +1,4 @@
-"""Testes estáticos da entrega de Etapa 3. Não substituem testes WebGL manuais."""
+"""Testes estáticos da entrega de Etapa 4. Não substituem testes WebGL manuais."""
 import re
 import unittest
 import wave
@@ -19,7 +19,7 @@ class EstruturaHTML(HTMLParser):
         self.tags.append(tag)
         self.attributes.append(dict(attrs))
 
-class CenaEtapa3(unittest.TestCase):
+class CenaEtapa4(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.dom = EstruturaHTML()
@@ -46,13 +46,11 @@ class CenaEtapa3(unittest.TestCase):
                 self.assertIn("AFRAME.registerComponent('"+componente+"'", ECS)
 
     def test_arquivos_midia(self):
-        for name in ('assets/audio/oficina_ambiente.wav','assets/textures/concreto.png',
-                     'assets/textures/parede.png'):
+        for name in ('assets/audio/oficina_ambiente.mp3','assets/textures/concreto.webp',
+                     'assets/textures/parede.webp'):
             with self.subTest(name=name):
                 self.assertTrue((ROOT / name).is_file())
-        with wave.open(str(ROOT/'assets/audio/oficina_ambiente.wav')) as sound:
-            self.assertGreater(sound.getnframes(), 0)
-            self.assertEqual(sound.getnchannels(), 1)
+        self.assertGreater((ROOT/'assets/audio/oficina_ambiente.mp3').stat().st_size, 1000)
 
     def test_som_posicional_e_pbr(self):
         self.assertRegex(HTML, r'sound="src: #som-oficina;[^\"]+positional: true;')
@@ -69,8 +67,30 @@ class CenaEtapa3(unittest.TestCase):
 
     def test_documentacao(self):
         for name in ('README.md','docs/ARQUITETURA_ECS.md','docs/MAPA_CENA.md',
-                     'docs/TESTES_E_CRITERIOS.md','docs/PUBLICACAO.md'):
+                     'docs/TESTES_E_CRITERIOS.md','docs/PUBLICACAO.md', 'docs/RELATORIO_TESTES_ETAPA4.md', 'docs/ROTEIRO_APRESENTACAO.md'):
             self.assertTrue((ROOT / name).is_file())
+
+    def test_novos_componentes_e_ecs(self):
+        origem = (ROOT/'js/interacoes-avancadas.js').read_text(encoding='utf8')
+        for nome in ('ficha-interativa','manipulavel','teleporte-estacao'):
+            self.assertIn("AFRAME.registerComponent('"+nome+"'",origem)
+        self.assertIn('monitor-desempenho', (ROOT/'js/desempenho.js').read_text(encoding='utf8'))
+        self.assertIn('teste-exportar', HTML)
+        self.assertIn('controle-esquerdo', HTML)
+        self.assertIn('controle-direito', HTML)
+
+    def test_cinco_estacoes(self):
+        for nome in ('entrada','manutencao','ferramentas','estoque','seguranca'):
+            self.assertIn('id="estacao-'+nome+'"', HTML)
+        self.assertIn('teleporte-estacao=', HTML)
+        self.assertIn('raycaster="objects: .clicavel', HTML)
+
+    def test_otimizacao_midia(self):
+        self.assertLess((ROOT/'assets/textures/concreto.webp').stat().st_size, 20000)
+        self.assertLess((ROOT/'assets/textures/parede.webp').stat().st_size, 10000)
+        self.assertLess((ROOT/'assets/audio/oficina_ambiente.mp3').stat().st_size, 110000)
+        self.assertNotIn('.png', HTML)
+        self.assertNotIn('.wav', HTML)
 
 if __name__ == '__main__':
     unittest.main()

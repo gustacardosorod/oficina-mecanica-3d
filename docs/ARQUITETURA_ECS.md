@@ -64,3 +64,21 @@ Aproximação ao elevador
 3. **Áudio:** mover o som para recurso local e solicitar ativação por gesto explícito, como exigem navegadores modernos.
 4. **Navegação:** usar um rig com movimento seguindo orientação do olhar, além dos botões direcionais para toque.
 5. **Código:** tirar os componentes do bloco `<script>` dentro da cena e modularizar o projeto.
+
+---
+
+## Complemento da Etapa 4 (interações avançadas)
+
+- `ficha-interativa`: componentes associados a equipamentos emitem `ficha-aberta`; o HUD recebe o evento sem invadir a lógica da cena.
+- `manipulavel`: armazena a posição original de um objeto e alterna animações para inspeção e devolução.
+- `teleporte-estacao`: altera o rig para uma estação segura, preservando o offset físico da cabeça no modo VR; aceita click de mouse, mira e laser do controle WebXR.
+- `monitor-desempenho`: registra, em janelas de ~1 segundo, FPS aproximado e estatísticas `renderer.info` (`calls`, `triangles` e memória GPU).
+- `experimentos.js`: instrumentação externa ao ECS que reconhece eventos de ações e exporta JSON local, sem persistência remota.
+
+Fluxo de uma interação:
+
+`Raycaster/cursor` → `click` → `Componente ECS` → `scene.emit('visita-interacao')` → `system visita` → `visita-atualizada` → `HUD / teste`.
+
+Teletransporte: `#destino-estacao`/marcador → `teleporte-estacao.ativar()` → `rig.position` → evento `estacao-visitada`.
+
+O teletransporte usa pontos fixos sem motor de física. Controles de mão dependem de navegador e dispositivo WebXR compatíveis.
