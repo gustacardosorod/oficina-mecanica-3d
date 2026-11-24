@@ -1,4 +1,4 @@
-/* Componentes ECS da Oficina Mecânica 3D — Etapa 3.
+/* Componentes ECS da Oficina Mecânica 3D — Etapas 3 e 4.
    Entidades ficam em index.html; comportamento é encapsulado por componentes.
    Não requer frameworks adicionais além de A-Frame. */
 (function () {
@@ -40,6 +40,7 @@
       this.quaternion = new THREE.Quaternion();
       this.camera = document.getElementById('camera-usuario');
       this.aoPressionar = (evento) => {
+        if (evento.target && /^(INPUT|TEXTAREA|SELECT)$/.test(evento.target.tagName)) return;
         if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(evento.code)) {
           this.pressionadas.add(evento.code);
           evento.preventDefault();
@@ -108,26 +109,33 @@
           property: 'scale', to: this.ativo ? '1.10 1.10 1.10' : '1 1 1', dur: 220
         });
         this.el.sceneEl.emit('visita-interacao', { descricao: 'Veículo inspecionado' });
+        this.el.sceneEl.emit('ficha-aberta', {
+          titulo: 'Veículo em manutenção',
+          descricao: 'Observe a carroceria, as rodas e a área de trabalho. O destaque visual pode ser revertido com outro clique.'
+        });
       };
       this.el.addEventListener('click', this.aoClicar);
     },
     remove: function () { this.el.removeEventListener('click', this.aoClicar); }
   });
 
-  // COMPONENTE: animação de retirada simbólica de um pneu.
+  // COMPONENTE: retirada e devolução reversíveis do pneu (interação não destrutiva).
   AFRAME.registerComponent('retirar-pneu', {
     init: function () {
       this.retirado = false;
+      this.posicaoOriginal = this.el.object3D.position.clone();
       this.aoClicar = () => {
-        if (this.retirado) return;
-        this.retirado = true;
+        this.retirado = !this.retirado;
+        const destino = this.retirado
+          ? { x: this.posicaoOriginal.x, y: this.posicaoOriginal.y + 0.9, z: this.posicaoOriginal.z + 0.5 }
+          : this.posicaoOriginal;
         this.el.setAttribute('animation__retirar', {
-          property: 'position', to: '5 2.8 -3', dur: 650, easing: 'easeOutQuad'
+          property: 'position', to: `${destino.x} ${destino.y} ${destino.z}`,
+          dur: 600, easing: 'easeInOutQuad'
         });
-        this.el.setAttribute('animation__reduzir', {
-          property: 'scale', to: '0.01 0.01 0.01', dur: 650, easing: 'easeInQuad'
+        this.el.sceneEl.emit('visita-interacao', {
+          descricao: this.retirado ? 'Pneu retirado do estoque' : 'Pneu devolvido ao estoque'
         });
-        this.el.sceneEl.emit('visita-interacao', { descricao: 'Pneu retirado do estoque' });
       };
       this.el.addEventListener('click', this.aoClicar);
     },

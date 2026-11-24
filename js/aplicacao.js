@@ -1,4 +1,4 @@
-/* Integração da interface 2D, áudio posicional e eventos ECS.
+/* Integração da interface 2D, áudio posicional, teletransporte e eventos ECS.
    O HUD é apenas apresentação: não possui a lógica da oficina. */
 (function () {
   'use strict';
@@ -15,6 +15,12 @@
     const contador = document.getElementById('contador');
     const indicador = document.getElementById('indicador-risco');
     const fonte = document.getElementById('som-ambiente');
+    const ficha = document.getElementById('painel-ficha');
+    const tituloFicha = document.getElementById('ficha-titulo');
+    const descricaoFicha = document.getElementById('ficha-descricao');
+    const fecharFicha = document.getElementById('fechar-ficha');
+    const seletorEstacao = document.getElementById('destino-estacao');
+    const botaoIr = document.getElementById('ir-estacao');
     const teclasMoveis = document.querySelectorAll('[data-movimento]');
     let iniciada = false;
     let audioAtivo = false;
@@ -73,6 +79,24 @@
       audioAtivo = !audioAtivo;
       atualizarBotaoAudio();
       prepararAudio();
+    });
+
+    fecharFicha.addEventListener('click', function () { ficha.hidden = true; });
+    cena.addEventListener('ficha-aberta', function (evento) {
+      tituloFicha.textContent = evento.detail.titulo || 'Equipamento';
+      descricaoFicha.textContent = evento.detail.descricao || '';
+      ficha.hidden = false;
+    });
+    botaoIr.addEventListener('click', function () {
+      if (!iniciada) { definirMensagem('Inicie a visita antes de teletransportar.'); return; }
+      const marcador = document.getElementById('estacao-' + seletorEstacao.value);
+      const componente = marcador && marcador.components['teleporte-estacao'];
+      if (componente) componente.ativar();
+      else definirMensagem('Ponto de visita ainda não está pronto.');
+    });
+    cena.addEventListener('estacao-visitada', function (evento) {
+      const id = (evento.detail.id || '').replace('estacao-', '');
+      if (id) seletorEstacao.value = id;
     });
 
     botaoReiniciar.addEventListener('click', function () {

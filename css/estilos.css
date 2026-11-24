@@ -73,3 +73,27 @@ a-scene { width: 100vw; height: 100vh; }
   #painel { max-height: calc(100vh - 20px); overflow: auto; }
   .caixa-entrada { max-height: calc(100vh - 30px); overflow: auto; }
 }
+
+/* Etapa 4 — fichas de inspeção, navegação e instrumento de testes. */
+.navegacao-rapida { margin-top: 12px; }
+.navegacao-rapida label { display: block; color: #cbd5e1; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+.navegacao-linha { display: flex; gap: 7px; }
+.navegacao-linha select { flex: 1; min-width: 0; color: #f8fafc; background: #253447; border: 1px solid #516172; border-radius: 7px; padding: 7px; font-size: 11px; }
+.linha-metricas { margin-top: 10px; padding-top: 9px; color: #94a3b8; }
+.botao-link { border: 0; background: transparent; color: #f5b754; font-size: 11px; padding: 2px; text-decoration: underline; }
+.painel-flutuante { position: fixed; z-index: 40; right: 18px; top: 18px; width: min(330px, calc(100vw - 36px)); background: rgba(15,25,36,.95); border: 1px solid #466277; color: #eef4fa; box-shadow: 0 16px 42px #0005; border-radius: 14px; padding: 18px; }
+.painel-flutuante[hidden] { display: none; }
+.painel-flutuante h2 { font-size: 16px; margin: 4px 24px 10px 0; }
+.painel-flutuante p { font-size: 12px; line-height: 1.6; color: #d0dee9; }
+.painel-flutuante .sobretitulo { font-size: 10px; letter-spacing: .12em; font-weight: 800; color: #f5b754; }
+.fechar-ficha { float: right; background: #33485e; color: #fff; border: 1px solid #506882; border-radius: 8px; padding: 6px 9px; }
+#painel-testes { top: auto; bottom: 18px; max-height: calc(100vh - 36px); overflow-y: auto; }
+#painel-testes ol { margin: 10px 0; padding-left: 26px; font-size: 12px; line-height: 2; }
+#painel-testes li.concluida { color: #9ee5c9; text-decoration: line-through; }
+#painel-testes li.concluida::after { content: ' ✓'; font-weight: 800; }
+#painel-testes .acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+#painel-testes .ajuda-teste { color: #bac7d5; }
+@media (max-width: 750px) {
+  .painel-flutuante { top: auto; bottom: 120px; right: 8px; width: min(300px, calc(100vw - 16px)); max-height: 48vh; overflow-y: auto; }
+  #painel-testes { bottom: 120px; max-height: 48vh; }
+}

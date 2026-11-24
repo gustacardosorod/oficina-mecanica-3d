@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#182736">
-  <meta name="description" content="Tour virtual em uma oficina mecânica 3D, construído em A-Frame/WebXR para a Etapa 3 de Aplicações e Experiências Imersivas.">
+  <meta name="description" content="Tour virtual em uma oficina mecânica 3D, construído em A-Frame/WebXR para a Etapa 4 de Aplicações e Experiências Imersivas.">
   <title>Oficina Mecânica 3D | Tour Virtual — Gustavo Cardoso</title>
   <link rel="stylesheet" href="css/estilos.css">
   <!-- A-Frame 1.8.0 (23/06/2026), versão fixa para reprodutibilidade. -->
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
   <script src="js/componentes.js"></script>
+  <script src="js/interacoes-avancadas.js"></script>
+  <script src="js/desempenho.js"></script>
   <script src="js/aplicacao.js" defer></script>
+  <script src="js/experimentos.js" defer></script>
 </head>
 <body>
   <aside id="painel" aria-label="Painel do visitante">
@@ -22,20 +25,65 @@
       <button id="alternar-ajuda" class="botao-suave" type="button" aria-expanded="false">Como navegar</button>
       <button id="reiniciar" class="botao-suave" type="button">Reiniciar</button>
     </div>
-    <div id="instrucoes" hidden>🖥️ Teclas W/A/S/D ou setas para andar, mouse para olhar e clicar.<br>📱 Arraste a tela para olhar; use as setas para andar. Mantenha a mira no objeto para selecioná-lo.</div>
+    <div id="instrucoes" hidden>🖥️ W/A/S/D ou setas para andar. Clique para selecionar objetos e pontos azuis para teletransportar.<br>📱 Arraste para olhar; use as setas e mire por 1,7 s para interagir.<br>🥽 Em WebXR, aponte o controle para os objetos e pressione o gatilho. O teletransporte também está no painel.</div>
     <p id="mensagem" role="status" aria-live="polite">Aguarde a cena carregar para iniciar.</p>
     <div class="linha-status"><span id="indicador-risco">Área de circulação</span><span id="contador">0 interações</span></div>
+    <div class="navegacao-rapida">
+      <label for="destino-estacao">Teletransporte entre estações</label>
+      <div class="navegacao-linha">
+        <select id="destino-estacao">
+          <option value="entrada">01 · Entrada</option>
+          <option value="manutencao">02 · Manutenção</option>
+          <option value="ferramentas">03 · Ferramentas</option>
+          <option value="estoque">04 · Estoque</option>
+          <option value="seguranca">05 · Segurança</option>
+        </select>
+        <button id="ir-estacao" class="botao-suave" type="button">Ir</button>
+      </div>
+    </div>
+    <div class="linha-status linha-metricas">
+      <span id="metricas-curtas">FPS: — · Draw calls: —</span>
+      <button id="alternar-testes" class="botao-link" type="button" aria-expanded="false">Modo avaliação</button>
+    </div>
   </aside>
 
   <section id="tela-inicial" aria-label="Início da experiência">
     <div class="caixa-entrada">
       <div class="icone" aria-hidden="true">🔧</div>
-      <span class="etiqueta">Experiência imersiva • Etapa 3</span>
+      <span class="etiqueta">Experiência imersiva • Etapa 4</span>
       <h2>Conheça a oficina antes de entrar.</h2>
       <p>Uma visita 3D para conhecer equipamentos, organização e segurança do espaço. Sem instalação: explore pelo navegador, no seu ritmo.</p>
       <label><input type="checkbox" id="audio-inicial" checked> Ativar som ambiente espacial ao iniciar</label>
       <button class="botao-principal" id="iniciar" type="button" disabled>Iniciar visita 3D</button>
       <small id="status-carregamento">Carregando ambiente e recursos...</small>
+    </div>
+  </section>
+
+  <section id="painel-ficha" class="painel-flutuante" aria-label="Ficha do equipamento" hidden>
+    <button id="fechar-ficha" class="fechar-ficha" aria-label="Fechar ficha" type="button">✕</button>
+    <span class="sobretitulo">INSPEÇÃO VIRTUAL</span>
+    <h2 id="ficha-titulo">Equipamento</h2>
+    <p id="ficha-descricao"></p>
+  </section>
+
+  <section id="painel-testes" class="painel-flutuante" aria-label="Instrumentação da avaliação" hidden>
+    <h2>Teste da experiência</h2>
+    <p class="ajuda-teste">Sem coleta de dados pessoais. Conduza as tarefas com o participante e exporte os resultados no dispositivo.</p>
+    <ol id="lista-tarefas">
+      <li data-tarefa="portao">Abrir o portão</li>
+      <li data-tarefa="luz">Acionar o interruptor</li>
+      <li data-tarefa="carro">Inspecionar o veículo</li>
+      <li data-tarefa="ferramenta">Manipular a ferramenta</li>
+      <li data-tarefa="pneu">Retirar um pneu</li>
+      <li data-tarefa="teleporte">Ir a outra estação</li>
+      <li data-tarefa="seguranca">Receber alerta de segurança</li>
+    </ol>
+    <p id="teste-resumo">Aguardando início do teste.</p>
+    <div class="acoes">
+      <button id="teste-iniciar" class="botao-suave" type="button">Iniciar teste</button>
+      <button id="teste-finalizar" class="botao-suave" type="button" disabled>Finalizar</button>
+      <button id="teste-exportar" class="botao-suave" type="button" disabled>Exportar JSON</button>
+      <button id="teste-fechar" class="botao-suave" type="button">Fechar</button>
     </div>
   </section>
 
@@ -51,12 +99,13 @@
        shadow="type: pcfsoft"
        fog="type: linear; color: #9BAAB4; near: 24; far: 48"
        renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true"
-       vr-mode-ui="enabled: true">
+       vr-mode-ui="enabled: true"
+       monitor-desempenho>
 
     <a-assets>
-        <audio id="som-oficina" src="assets/audio/oficina_ambiente.wav" preload="auto" crossorigin="anonymous"></audio>
-        <img id="textura-piso" src="assets/textures/concreto.png" alt="Textura procedural de concreto" />
-        <img id="textura-parede" src="assets/textures/parede.png" alt="Textura procedural de parede" />
+        <audio id="som-oficina" src="assets/audio/oficina_ambiente.mp3" preload="auto" crossorigin="anonymous"></audio>
+        <img id="textura-piso" src="assets/textures/concreto.webp" alt="Textura procedural de concreto" />
+        <img id="textura-parede" src="assets/textures/parede.webp" alt="Textura procedural de parede" />
     </a-assets>
 
     
@@ -116,7 +165,7 @@
     <a-text value="interruptor" position="-1.3 1.7 2.85" align="center" width="2.5" color="#1A1A2E"></a-text>
 
     <!-- Luminária central (liga/desliga de verdade) -->
-    <a-sphere position="0 5.6 -4" radius="0.35" color="#7A7A7A" luminaria
+    <a-sphere segments-width="12" segments-height="8" position="0 5.6 -4" radius="0.35" color="#7A7A7A" luminaria
               light="type: point; intensity: 0; distance: 16; color: #FFF3B0"></a-sphere>
 
     <!-- Luminárias fixas decorativas -->
@@ -169,16 +218,16 @@
         <a-box position="0.75 1.3 -0.68" width="0.15" height="0.1" depth="0.06" color="#1C1C1C"></a-box>
 
         <a-cylinder position="0.9 0.4 0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
-        <a-torus position="0.9 0.4 0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+        <a-torus segments-radial="8" segments-tubular="16" position="0.9 0.4 0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
 
         <a-cylinder position="0.9 0.4 -0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
-        <a-torus position="0.9 0.4 -0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+        <a-torus segments-radial="8" segments-tubular="16" position="0.9 0.4 -0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
 
         <a-cylinder position="-0.9 0.4 0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
-        <a-torus position="-0.9 0.4 0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+        <a-torus segments-radial="8" segments-tubular="16" position="-0.9 0.4 0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
 
         <a-cylinder position="-0.9 0.4 -0.55" rotation="90 0 0" radius="0.4" height="0.3" color="#1C1C1C" shadow="cast: true"></a-cylinder>
-        <a-torus position="-0.9 0.4 -0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
+        <a-torus segments-radial="8" segments-tubular="16" position="-0.9 0.4 -0.55" rotation="90 0 0" radius="0.22" radius-tubular="0.05" color="#BDC3C7"></a-torus>
 
     </a-entity>
 
@@ -190,7 +239,8 @@
 
     <!-- ============================== ELEVADOR HIDRÁULICO ============================== -->
 
-    <a-cylinder position="2 1 -5" radius="0.25" height="2" color="#F1C40F" shadow="cast: true"></a-cylinder>
+    <a-cylinder position="2 1 -5" radius="0.25" height="2" color="#F1C40F" shadow="cast: true" class="clicavel"
+       ficha-interativa="titulo: Elevador hidráulico; descricao: Equipamento de elevação de veículos. Respeite a sinalização e mantenha distância durante a operação."></a-cylinder>
     <a-box position="2 2.1 -5" width="2" height="0.15" depth="1" color="#7F8C8D" shadow="cast: true"></a-box>
 
     <a-cone position="2.5 0.58 -7" scale="1 1.3 1" radius-bottom="0.35" radius-top="0"
@@ -199,14 +249,14 @@
 
     <!-- ============================== PILHA DE PNEUS ============================== -->
 
-    <a-torus position="5 0.4 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C" shadow="cast: true"></a-torus>
-    <a-torus position="5 1 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C" shadow="cast: true"></a-torus>
-    <a-torus position="5 1.6 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C"
+    <a-torus segments-radial="8" segments-tubular="16" position="5 0.4 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C" shadow="cast: true"></a-torus>
+    <a-torus segments-radial="8" segments-tubular="16" position="5 1 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C" shadow="cast: true"></a-torus>
+    <a-torus segments-radial="8" segments-tubular="16" position="5 1.6 -3" rotation="90 0 0" radius="0.5" radius-tubular="0.18" color="#1C1C1C"
              retirar-pneu class="clicavel" shadow="cast: true"></a-torus>
 
     <!-- ============================== RODA DE ESMERIL ============================== -->
 
-    <a-torus position="-6 1.6 -8.5" rotation="90 0 0" radius="0.4" radius-tubular="0.12" color="#95A5A6" girar="velocidade: 250"></a-torus>
+    <a-torus segments-radial="8" segments-tubular="16" position="-6 1.6 -8.5" rotation="90 0 0" radius="0.4" radius-tubular="0.12" color="#95A5A6" girar="velocidade: 250"></a-torus>
     <a-cylinder position="-6 1.6 -8.5" radius="0.06" height="0.5" rotation="90 0 0" color="#7F8C8D"></a-cylinder>
     <a-box position="-6 0.8 -8.5" width="0.7" height="1.6" depth="0.5" color="#5D4037" shadow="cast: true"></a-box>
 
@@ -214,11 +264,10 @@
 
     <a-box position="-6 0.5 -4" width="1.6" height="1" depth="0.8" color="#5D4037" shadow="cast: true"></a-box>
 
-    <a-cylinder position="-6 1.1 -4" radius="0.08" height="0.9" rotation="0 0 90" color="#2C3E50"
-                class="clicavel" ferramenta-feedback
-                animation__hover="property: scale; to: 1.3 1.3 1.3; startEvents: mouseenter; dur: 150"
-                animation__unhover="property: scale; to: 1 1 1; startEvents: mouseleave; dur: 150"
-                animation__click="property: rotation; to: 0 0 450; startEvents: click; dur: 500"></a-cylinder>
+    <a-cylinder id="ferramenta" position="-6 1.1 -4" radius="0.08" height="0.9" rotation="0 0 90" color="#2C3E50"
+                class="clicavel" manipulavel="x: -5.1; y: 1.7; z: -3.7"
+                animation__hover="property: scale; to: 1.25 1.25 1.25; startEvents: mouseenter; dur: 150"
+                animation__unhover="property: scale; to: 1 1 1; startEvents: mouseleave; dur: 150"></a-cylinder>
     <a-text value="ferramenta: passe o mouse e clique" position="-6 1.8 -4" align="center" width="3.5" color="#1A1A2E"></a-text>
 
     <!-- ============================== PRATELEIRA DE FERRAMENTAS ============================== -->
@@ -235,21 +284,46 @@
 
     <!-- ============================== TAMBORES DE ÓLEO ============================== -->
 
-    <a-cylinder position="10 0.6 -8" radius="0.4" height="1.2" color="#C0392B" shadow="cast: true"></a-cylinder>
+    <a-cylinder segments-radial="12" position="10 0.6 -8" radius="0.4" height="1.2" color="#C0392B" shadow="cast: true"></a-cylinder>
     <a-cylinder position="10 1.22 -8" radius="0.42" height="0.05" color="#1C1C1C"></a-cylinder>
 
-    <a-cylinder position="10 0.6 -6" radius="0.4" height="1.2" color="#2980B9" shadow="cast: true"></a-cylinder>
+    <a-cylinder segments-radial="12" position="10 0.6 -6" radius="0.4" height="1.2" color="#2980B9" shadow="cast: true"></a-cylinder>
     <a-cylinder position="10 1.22 -6" radius="0.42" height="0.05" color="#1C1C1C"></a-cylinder>
 
     <!-- ============================== EXTINTOR ============================== -->
 
-    <a-cylinder position="1.3 0.6 2.7" radius="0.12" height="0.5" color="#C0392B" shadow="cast: true"></a-cylinder>
+    <a-cylinder position="1.3 0.6 2.7" radius="0.12" height="0.5" color="#C0392B" shadow="cast: true"
+        class="clicavel" ficha-interativa="titulo: Extintor de incêndio; descricao: Ponto de segurança próximo à entrada. A utilização real deve seguir os procedimentos da oficina."></a-cylinder>
     <a-cone position="1.3 0.95 2.7" radius-bottom="0.08" radius-top="0" height="0.15" color="#1C1C1C"></a-cone>
 
     <!-- ============================== CONE DE SINALIZAÇÃO ============================== -->
 
     <a-cone position="-5 0.5 -1.5" scale="1 1.3 1" radius-bottom="0.4" radius-top="0"
             height="1" color="#E67E22" shadow="cast: true"></a-cone>
+
+    <!-- Estações seguras de teletransporte, em áreas livres do chão. -->
+    <a-entity id="estacoes" aria-label="Pontos de visita">
+      <a-cylinder id="estacao-entrada" class="clicavel estacao" position="-1.9 0.06 4.6"
+        radius="0.37" height="0.1" segments-radial="12" color="#1DA8DC"
+        teleporte-estacao="x: 0; z: 5.6; titulo: Entrada"></a-cylinder>
+      <a-text value="01 ENTRADA" position="-1.9 0.5 4.6" align="center" width="2.4" color="#035C80"></a-text>
+      <a-cylinder id="estacao-manutencao" class="clicavel estacao" position="-2.2 0.06 -5.5"
+        radius="0.37" height="0.1" segments-radial="12" color="#1DA8DC"
+        teleporte-estacao="x: -2.2; z: -5.4; titulo: Manutenção"></a-cylinder>
+      <a-text value="02 MANUTENÇÃO" position="-2.2 0.5 -5.5" align="center" width="2.8" color="#035C80"></a-text>
+      <a-cylinder id="estacao-ferramentas" class="clicavel estacao" position="-7.8 0.06 -2.8"
+        radius="0.37" height="0.1" segments-radial="12" color="#1DA8DC"
+        teleporte-estacao="x: -7.8; z: -2.8; titulo: Ferramentas"></a-cylinder>
+      <a-text value="03 FERRAMENTAS" position="-7.8 0.5 -2.8" align="center" width="2.9" color="#035C80"></a-text>
+      <a-cylinder id="estacao-estoque" class="clicavel estacao" position="6.0 0.06 -3.8"
+        radius="0.37" height="0.1" segments-radial="12" color="#1DA8DC"
+        teleporte-estacao="x: 6.0; z: -3.8; titulo: Estoque"></a-cylinder>
+      <a-text value="04 ESTOQUE" position="6.0 0.5 -3.8" align="center" width="2.6" color="#035C80"></a-text>
+      <a-cylinder id="estacao-seguranca" class="clicavel estacao" position="0.1 0.06 -0.8"
+        radius="0.37" height="0.1" segments-radial="12" color="#1DA8DC"
+        teleporte-estacao="x: 0.1; z: -0.8; titulo: Segurança"></a-cylinder>
+      <a-text value="05 SEGURANÇA" position="0.1 0.5 -0.8" align="center" width="2.7" color="#035C80"></a-text>
+    </a-entity>
 
     <a-sky color="#9AA0A6"></a-sky>
 
@@ -262,11 +336,18 @@
                 cursor-adaptativo
                 geometry="primitive: ring; radiusInner: 0.011; radiusOuter: 0.019"
                 material="color: #FFC368; shader: flat; depthTest: false"
-                raycaster="objects: .clicavel; far: 12"></a-entity>
+                raycaster="objects: .clicavel; far: 20; interval: 100"></a-entity>
             <!-- Cursor com clique normal do mouse em desktop. -->
             <a-entity cursor="rayOrigin: mouse; fuse: false"
-                raycaster="objects: .clicavel; far: 12"></a-entity>
+                raycaster="objects: .clicavel; far: 20; interval: 100"></a-entity>
         </a-entity>
+        <!-- Raios dos controles WebXR; funcionam apenas com HMD/controles compatíveis. -->
+        <a-entity id="controle-esquerdo" laser-controls="hand: left"
+          raycaster="objects: .clicavel; far: 20; interval: 100"
+          line="color: #4ED2F5; opacity: 0.6"></a-entity>
+        <a-entity id="controle-direito" laser-controls="hand: right"
+          raycaster="objects: .clicavel; far: 20; interval: 100"
+          line="color: #4ED2F5; opacity: 0.6"></a-entity>
     </a-entity>
 
     <a-light type="ambient" intensity="0.48" color="#CDE3FF"></a-light>
