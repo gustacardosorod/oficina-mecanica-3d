@@ -40,7 +40,7 @@ Na publicação, o `index.html` deve permanecer **na raiz** do repositório. Git
 - Arquivos de textura foram convertidos de PNG para **WebP** com qualidade controlada; áudio de WAV para **MP3**.
 - Primitivas de pneus/rodas usam menos segmentos; raycasters consultam apenas `.clicavel`, reduzindo testes de interseção.
 - O painel mostra **FPS**, **draw calls** e **triângulos** do renderizador em execução. O Modo avaliação registra tempo e conclusão de tarefas, gera um arquivo `.json` local, **sem enviar dados a servidores**.
-- Testes de lógica no Node e testes estáticos no Python verificam estrutura, componentes, recursos e eventos. A aplicação **não foi validada neste ambiente com sessão gráfica WebGL real, usuários nem HMD**. Essas etapas estão documentadas como pendentes no relatório.
+- Testes de lógica no Node, 10 testes estáticos no Python e verificação HTTP local (código 200) verificam estrutura, componentes, recursos e eventos. A aplicação **não foi validada neste ambiente com sessão gráfica WebGL real, usuários nem HMD**. Essas etapas estão documentadas como pendentes no relatório.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -77,6 +77,7 @@ Oficina_Mecanica_3D_Etapa4/
 ├── tests/                           Testes Python e Node
 ├── referencias/                     Relatório original AP1
 ├── legacy/                          Código original da AP1
+├── entregaveis/                     Apresentação PPTX + relatório DOCX
 ├── .nojekyll                        GitHub Pages sem processamento Jekyll
 ├── .gitignore
 └── iniciar_windows.bat

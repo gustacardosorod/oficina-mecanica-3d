@@ -29,8 +29,8 @@ Outras intervenções: redução de subdivisões em toros visuais, filtro de ray
 | --- | --- | --- |
 | Componentes personalizados ECS | Node com simulação de eventos e entidades | Passou — ficha, manipulação, teletransporte, limites VR e monitor |
 | Sintaxe JavaScript | `node --check js/*.js` (arquivo a arquivo) | Passou |
-| Cena, estações, mídia, código e documentação | `python -m unittest discover -s tests -v` | Ver resultado na execução, antes da entrega |
-| HTTP estático local | `python -m http.server 8000` + requisições a HTML e mídia | Registrar execução no dispositivo |
+| Cena, estações, mídia, código e documentação | `python -m unittest discover -s tests -v` | Passou — 10 verificações estruturais |
+| HTTP estático local | `ThreadingHTTPServer` + requisições a HTML e mídia | Passou — HTML, CSS, JS e assets HTTP 200 em servidor local |
 | WebGL e WebXR reais | Execução real em navegador / HMD | **Não realizado neste ambiente** |
 
 **O que os testes automatizados provam:** integridade de estrutura e comportamento de componentes isolados. **O que não provam:** ausência de erros de renderização no navegador, compatibilidade real com visores, sucesso de usuários.
