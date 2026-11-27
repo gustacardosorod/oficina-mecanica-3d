@@ -1,0 +1,267 @@
+{
+  "tipo": "teste_tecnico_usabilidade",
+  "versao": "Etapa 4",
+  "inicio": 1795808825969,
+  "fim": 1795808916352,
+  "tarefas": {
+    "teleporte": 6729,
+    "portao": 10923,
+    "carro": 27491,
+    "luz": 43061,
+    "ferramenta": 49564,
+    "pneu": 58348,
+    "seguranca": 81856
+  },
+  "eventos": [
+    {
+      "ms": 1488,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    },
+    {
+      "ms": 6729,
+      "descricao": "Teletransporte realizado: Entrada"
+    },
+    {
+      "ms": 9760,
+      "descricao": "Teletransporte realizado: Entrada"
+    },
+    {
+      "ms": 10923,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 10924,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 12209,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 12209,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 12840,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 12841,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 13216,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 13217,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 15137,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 15137,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 17329,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 17329,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 17881,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 17881,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 18250,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 18251,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 18513,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 18513,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 18937,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 18937,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 20890,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 20890,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 21131,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 21131,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 21305,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 21305,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 21465,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 21466,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 21873,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 21874,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 22657,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 22657,
+      "descricao": "Portão fechado"
+    },
+    {
+      "ms": 26194,
+      "descricao": "Teletransporte realizado: Manutenção"
+    },
+    {
+      "ms": 27491,
+      "descricao": "Veículo inspecionado"
+    },
+    {
+      "ms": 27778,
+      "descricao": "Veículo inspecionado"
+    },
+    {
+      "ms": 28291,
+      "descricao": "Veículo inspecionado"
+    },
+    {
+      "ms": 30378,
+      "descricao": "Veículo inspecionado"
+    },
+    {
+      "ms": 30922,
+      "descricao": "Veículo inspecionado"
+    },
+    {
+      "ms": 36219,
+      "descricao": "Ficha consultada: Extintor de incêndio"
+    },
+    {
+      "ms": 38427,
+      "descricao": "Portão aberto"
+    },
+    {
+      "ms": 43061,
+      "descricao": "Iluminação central ligada"
+    },
+    {
+      "ms": 47627,
+      "descricao": "Teletransporte realizado: Ferramentas"
+    },
+    {
+      "ms": 49564,
+      "descricao": "Ferramenta retirada para inspeção"
+    },
+    {
+      "ms": 55395,
+      "descricao": "Teletransporte realizado: Estoque"
+    },
+    {
+      "ms": 58348,
+      "descricao": "Pneu retirado do estoque"
+    },
+    {
+      "ms": 64148,
+      "descricao": "Teletransporte realizado: Segurança"
+    },
+    {
+      "ms": 69637,
+      "descricao": "Ficha consultada: Extintor de incêndio"
+    },
+    {
+      "ms": 71189,
+      "descricao": "Ficha consultada: Extintor de incêndio"
+    },
+    {
+      "ms": 74589,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    },
+    {
+      "ms": 76669,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    },
+    {
+      "ms": 77069,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    },
+    {
+      "ms": 77438,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    },
+    {
+      "ms": 78565,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    },
+    {
+      "ms": 78565,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    },
+    {
+      "ms": 84973,
+      "descricao": "Ficha consultada: Elevador hidráulico"
+    }
+  ],
+  "dispositivo": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+  "observacoes": "Completar o relatório qualitativo e o consentimento fora deste instrumento.",
+  "desempenho": {
+    "amostras": 88,
+    "fpsMedio": 59.8,
+    "fpsMinimo": 50.2,
+    "fpsP05": 59.7,
+    "ultimaLeitura": {
+      "segundos": 89,
+      "fps": 60.1,
+      "drawCalls": 32,
+      "triangulos": 14444,
+      "geometriasGPU": 66,
+      "texturasGPU": 4
+    },
+    "observacao": "Amostras de execução no navegador atual. Não comprovam teste com usuários ou outro dispositivo."
+  },
+  "marcador": "Resultado de execução real no dispositivo; o operador deve validar a realização das tarefas."
+}

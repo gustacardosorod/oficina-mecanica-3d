@@ -11,11 +11,11 @@ Permitir que um potencial cliente conheça virtualmente uma oficina mecânica an
 **Requisitos:** navegador atual com WebGL, conexão com a internet para carregar a biblioteca A-Frame 1.8.0 e Python 3 para o servidor local. Os recursos de textura e som são locais; não utilizamos dependências de npm.
 
 1. Extraia o ZIP, abra a pasta `Oficina_Mecanica_3D_Etapa4` no VS Code e abra o terminal.
-2. Execute `python -m http.server 8000` (ou clique em `iniciar_windows.bat` no Windows).
+2. Execute `py -m http.server 8000 --bind 127.0.0.1` no Windows (ou `python -m http.server 8000` em outros sistemas).
 3. Visite `http://localhost:8000` no Chrome/Edge/Firefox.
 4. Clique **Iniciar visita 3D**. No primeiro acesso ao áudio, o navegador exige ação do usuário.
 
-Na publicação, o `index.html` deve permanecer **na raiz** do repositório. GitHub Pages oferece HTTPS. Veja [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
+Na publicação, o `index.html` deve permanecer **na raiz** do repositório. GitHub Pages oferece HTTPS. Veja [docs/PUBLICACAO.md](docs/PUBLICACAO.md) e o [checklist de encerramento](docs/ENCERRAMENTO_ETAPA4.md).
 
 ## Controles e atividades da Etapa 4
 
@@ -37,14 +37,17 @@ Na publicação, o `index.html` deve permanecer **na raiz** do repositório. Git
 
 ## Desempenho e testes
 
+- **Ajuste pós-teste de 27/11/2026:** no desktop a mira central ocultada ainda podia interceptar cliques; o componente agora desativa seu cursor/raycaster quando o dispositivo utiliza mouse. No celular, o cursor de mouse fica desativado. Foi acrescentada proteção de 300 ms contra duplo disparo do portão e um teste automatizado de regressão. A correção precisa de **reteste manual no navegador**, pois os testes de mock não comprovam o comportamento visual.
+
 - Arquivos de textura foram convertidos de PNG para **WebP** com qualidade controlada; áudio de WAV para **MP3**.
 - Primitivas de pneus/rodas usam menos segmentos; raycasters consultam apenas `.clicavel`, reduzindo testes de interseção.
 - O painel mostra **FPS**, **draw calls** e **triângulos** do renderizador em execução. O Modo avaliação registra tempo e conclusão de tarefas, gera um arquivo `.json` local, **sem enviar dados a servidores**.
-- Testes de lógica no Node, 10 testes estáticos no Python e verificação HTTP local (código 200) verificam estrutura, componentes, recursos e eventos. A aplicação **não foi validada neste ambiente com sessão gráfica WebGL real, usuários nem HMD**. Essas etapas estão documentadas como pendentes no relatório.
+- Testes de lógica no Node, 10 testes estáticos no Python e verificação HTTP local (código 200) verificam estrutura, componentes, recursos e eventos. A aplicação foi executada pelo desenvolvedor em Edge/Windows em 27/11/2026, com sessão técnica exportada. **Ainda não há comprovação de avaliação com participantes, HMD ou publicação pública.** O reteste visual da correção do portão também está pendente.
 
 ```bash
 python -m unittest discover -s tests -v
 node tests/test_componentes.cjs
+node tests/test_portao.cjs
 node --check js/componentes.js
 node --check js/interacoes-avancadas.js
 node --check js/desempenho.js
@@ -74,6 +77,7 @@ Oficina_Mecanica_3D_Etapa4/
 │   ├── ROTEIRO_APRESENTACAO.md     Demonstração para a turma
 │   ├── ARQUITETURA_ECS.md           Desenho técnico
 │   └── MAPA_CENA.md                 Mapa original das cinco áreas
+├── evidencias/                      JSON/CSV da sessão técnica real
 ├── tests/                           Testes Python e Node
 ├── referencias/                     Relatório original AP1
 ├── legacy/                          Código original da AP1

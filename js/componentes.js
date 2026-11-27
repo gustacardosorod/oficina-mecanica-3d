@@ -205,7 +205,12 @@
     init: function () {
       this.aberta = false;
       this.folha = this.el.querySelector('.folha-portao');
+      // Evita dois toggles quando cursores/raycasters diferentes emitem o mesmo clique.
+      this.ultimoClique = -Infinity;
       this.aoClicar = () => {
+        const agora = performance.now();
+        if (agora - this.ultimoClique < 300) return;
+        this.ultimoClique = agora;
         this.aberta = !this.aberta;
         this.el.setAttribute('animation__abrir', {
           property: 'rotation', to: '0 ' + (this.aberta ? this.data.angulo : 0) + ' 0',
@@ -242,7 +247,21 @@
         this.el.setAttribute('cursor', 'fuseTimeout', 1700);
         this.el.setAttribute('visible', true);
       } else {
+        // Ocultar a mira não desativa os eventos de cursor do A-Frame.
+        // É necessário remover ambos os componentes para não duplicar cliques com o mouse.
+        this.el.removeAttribute('cursor');
+        this.el.removeAttribute('raycaster');
         this.el.setAttribute('visible', false);
+      }
+    }
+  });
+
+  // No celular, somente a mira por permanência fica ativa; o cursor de mouse é desativado.
+  AFRAME.registerComponent('cursor-mouse-desktop', {
+    init: function () {
+      if (AFRAME.utils.device.isMobile()) {
+        this.el.removeAttribute('cursor');
+        this.el.removeAttribute('raycaster');
       }
     }
   });

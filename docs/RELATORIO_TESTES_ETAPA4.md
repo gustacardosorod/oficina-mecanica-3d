@@ -2,8 +2,8 @@
 
 **Projeto:** Oficina Mecânica 3D — Tour Virtual para o Comprador  
 **Responsável:** Gustavo Cardoso  
-**Data de preparação:** 24/11/2026  
-**Status:** Implementação e testes automatizados preparados; **avaliação humana, execução gráfica e medição em dispositivos reais pendentes**.
+**Data de preparação:** 24/11/2026; **atualização:** 27/11/2026  
+**Status:** Aplicação executada em Microsoft Edge no Windows; sessão técnica real registrada. **Avaliação com participantes, reteste da correção do portão e confirmação da publicação ainda pendentes**.
 
 ## 1. Objetivo e critérios
 
@@ -31,7 +31,9 @@ Outras intervenções: redução de subdivisões em toros visuais, filtro de ray
 | Sintaxe JavaScript | `node --check js/*.js` (arquivo a arquivo) | Passou |
 | Cena, estações, mídia, código e documentação | `python -m unittest discover -s tests -v` | Passou — 10 verificações estruturais |
 | HTTP estático local | `ThreadingHTTPServer` + requisições a HTML e mídia | Passou — HTML, CSS, JS e assets HTTP 200 em servidor local |
-| WebGL e WebXR reais | Execução real em navegador / HMD | **Não realizado neste ambiente** |
+| Execução desktop em navegador real | Sessão exportada de Microsoft Edge no Windows | **Realizada em 27/11/2026: 90,383 s, FPS médio 59,8, 7/7 eventos de tarefas** |
+| WebXR em HMD real | Execução em visor compatível | **Não comprovado** |
+| Correção do portão (mock) | `node tests/test_portao.cjs` | **Passou; reteste visual no navegador ainda necessário** |
 
 **O que os testes automatizados provam:** integridade de estrutura e comportamento de componentes isolados. **O que não provam:** ausência de erros de renderização no navegador, compatibilidade real com visores, sucesso de usuários.
 
@@ -70,7 +72,7 @@ Amostra sugerida: pelo menos **3 participantes**, distintos do desenvolvedor, co
 | Build / dispositivo | FPS médio | P05 FPS | Draw calls | Triângulos | Observações |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Etapa 3 / referência | — | — | — | — | A medir |
-| Etapa 4 / desktop | — | — | — | — | A medir |
+| Etapa 4 / desktop (primeiro teste, antes da correção do portão) | **59,8** | **59,7** | **32** | **14.444** | Edge/Windows; 90,383 s, 88 amostras, FPS mínimo 50,2; draw calls e triângulos da última leitura |
 | Etapa 4 / celular | — | — | — | — | A medir |
 | Etapa 4 / HMD, se disponível | — | — | — | — | A medir |
 
@@ -86,7 +88,7 @@ Amostra sugerida: pelo menos **3 participantes**, distintos do desenvolvedor, co
 
 | ID | Evidência | Severidade | Correção | Reteste / resultado |
 | --- | --- | --- | --- | --- |
-| US-01 | A preencher após os testes | — | — | — |
+| US-01 | 16 pares de eventos de portão aberto/fechado com intervalo 0–1 ms na primeira sessão | Interação afetada | Desativado cursor/raycaster oculto em desktop e aplicado bloqueio de 300 ms contra duplo clique | Teste de regressão Node passou; **reteste manual pendente** |
 | PF-01 | A preencher após os testes | — | — | — |
 
 ## 8. Evidências que devem ser anexadas antes de apresentar
@@ -97,4 +99,4 @@ Amostra sugerida: pelo menos **3 participantes**, distintos do desenvolvedor, co
 4. Captura do DevTools/console sem erro crítico; print do GitHub Pages com URL.
 5. Observações e melhorias aplicadas, com commits Git correspondentes.
 
-**Conclusão provisória:** o código está preparado e instrumentado para avaliação. Não é metodologicamente correto afirmar que os testes de usabilidade, benchmarks de FPS e compatibilidade XR foram concluídos antes de executá-los com usuários/dispositivos reais.
+**Conclusão provisória (27/11/2026):** testes automatizados e uma medição real em desktop foram concluídos, com boa fluidez e sete eventos de tarefa registrados. O teste identificou cliques duplicados no portão, corrigidos no código e verificados em mock, ainda sem reteste visual. Não é metodologicamente correto declarar usabilidade com participantes, compatibilidade com HMD ou publicação concluídas sem as respectivas evidências. Consulte `ENCERRAMENTO_ETAPA4.md` para os passos finais.
